@@ -226,7 +226,7 @@ const FMTS={m3:{k:1,d:3,s:'m',n:'Metros · 0,000'},cm1:{k:100,d:1,s:'cm',n:'Cent
 const UF=()=>FMTS[(typeof S!=='undefined'&&S&&S.settings.fmt)||'m3']||FMTS.m3;
 const UN=()=>UF().s,fl=v=>(v==null||!isFinite(v))?'—':nf(v*UF().k,UF().d),flu=v=>fl(v)+' '+UN(),parseL=t=>{const v=pn(t);return v==null?null:v/UF().k};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const APPV='2026.12.06-5';
+const APPV='2026.12.06-6';
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2600)}
 
 /* ===== dados ===== */
@@ -272,6 +272,32 @@ function svcTot(a){const o={},add=(k,s,v)=>{(o[k]=o[k]||{p:0,t:0})[s]+=v};
 function svcTbl(a,pre){const o=svcTot(a),ks=svcKeys(o);if(!ks.length)return'';
   return`<h3 style="margin:12px 0 2px">${pre||''}Área por serviço</h3><div class="tbl" style="margin-top:4px"><table><thead><tr><th>Serviço</th><th>Parede (m²)</th><th>Teto/sanca (m²)</th><th>Total (m²)</th></tr></thead><tbody>${ks.map(k=>`<tr><td>${esc(k)}</td><td>${nf(o[k].p,2)}</td><td>${nf(o[k].t,2)}</td><td><b>${nf(o[k].p+o[k].t,2)}</b></td></tr>`).join('')}</tbody></table></div><p class="hint" style="margin:4px 0 0">Base (gesso/reboco/forro) é a mesma superfície do acabamento por cima — não somar as linhas.</p>`}
 function revBlock(a,pre){return svcTbl(a,pre)+revTbls(a.tot||{},a.totS,(pre||'')+'Parede')+revTbls(a.totT||{},a.totTS,(pre||'')+'Teto')}
+/* ===== quantitativo: área total por material + quantidades da obra ===== */
+const matOrd=k=>isSub(k)?0:/pintura/i.test(k)?1:/textura/i.test(k)?2:isCer(k)?3:k===ND?9:5;
+function quantMat(rooms){const SU=sumRev(rooms.map(revAreas)),W=layTot(SU.tot,SU.totS),T=layTot(SU.totT,SU.totTS);
+  const ks=[...new Set([...Object.keys(W),...Object.keys(T)])].sort((a,b)=>matOrd(a)-matOrd(b)||a.localeCompare(b,'pt-BR'));
+  return ks.map(k=>({k,p:W[k]||0,t:T[k]||0}))}
+function quantNum(rooms){const K=['area','teto','pint','net','perim','rodape','cerRod','vol','scL','shA'],T={};K.forEach(k=>T[k]=0);
+  for(const r of rooms){const c=calc(r);K.forEach(k=>T[k]+=c[k]||0)}return T}
+function quantHTML(rooms,ttl){if(!rooms.length)return'';
+  const M=quantMat(rooms),T=quantNum(rooms),u=UN();
+  let pw=0,pt=0;M.forEach(x=>{if(/pintura/i.test(x.k)){pw+=x.p;pt+=x.t}});
+  const row=x=>`<tr><td>${esc(x.k)}</td><td>${nf(x.p,2)}</td><td>${nf(x.t,2)}</td><td><b>${nf(x.p+x.t,2)}</b></td></tr>`;
+  let h=`<h2 style="margin:16px 0 6px">${ttl||'Quantitativo da obra'}</h2>`;
+  if(M.length)h+=`<div class="tbl"><table><thead><tr><th>Material</th><th>Parede (m²)</th><th>Teto/sanca (m²)</th><th>Total (m²)</th></tr></thead><tbody>${M.map(row).join('')}</tbody>${pw+pt>0&&M.filter(x=>/pintura/i.test(x.k)).length>1?`<tfoot><tr><td>Pintura (soma)</td><td>${nf(pw,2)}</td><td>${nf(pt,2)}</td><td>${nf(pw+pt,2)}</td></tr></tfoot>`:''}</table></div>
+   <p class="hint" style="margin:4px 0 0">Gesso, reboco e forro são a base sob o acabamento — a mesma superfície aparece duas vezes, não somar a coluna.</p>`;
+  h+=`<div class="tbl" style="margin-top:10px"><table><thead><tr><th>Quantidade</th><th>Total</th></tr></thead><tbody>
+   <tr><td>Área de piso</td><td>${nf(T.area,2)} m²</td></tr>
+   <tr><td>Área de teto</td><td>${nf(T.teto,2)} m²</td></tr>
+   ${T.scL?`<tr><td>Pintura teto + sanca</td><td>${nf(T.pint,2)} m²</td></tr><tr><td>Sanca (linear)</td><td>${fl(T.scL)} ${u}</td></tr>`:''}
+   <tr><td>Parede líquida</td><td>${nf(T.net,2)} m²</td></tr>
+   <tr><td>Perímetro de parede</td><td>${fl(T.perim)} ${u}</td></tr>
+   ${T.cerRod?`<tr><td>− parede com cerâmica (sem rodapé)</td><td>−${fl(T.cerRod)} ${u}</td></tr>`:''}
+   <tr><td><b>Rodapé</b></td><td><b>${fl(T.rodape)} ${u}</b></td></tr>
+   ${T.shA?`<tr><td>Área ocupada por shafts</td><td>${nf(T.shA,2)} m²</td></tr>`:''}
+   <tr><td>Volume</td><td>${nf(T.vol,2)} m³</td></tr></tbody></table></div>
+   <p class="hint" style="margin:4px 0 0">Rodapé = perímetro de parede − portas e vãos${T.cerRod?' − paredes com cerâmica/porcelanato na faixa de baixo':''} − shafts marcados sem rodapé.</p>`;
+  return h}
 function WS(r,i){if(r.mode==='rect'){r.revR=r.revR||{};return r.revR[i]=r.revR[i]||{}}return r.walls[i]}
 function revAreas(r){const a=revAreas0(r),tt={},ts={},c=calc(r),g=c.g;a.rows.forEach(x=>x.grp='p');a.totT=tt;a.totTS=ts;
   const add=(o,v,vs)=>{o.grp='t';o.area=v;o.areaS=vs;a.rows.push(o);tt[o.rv]=(tt[o.rv]||0)+v;ts[o.rv]=(ts[o.rv]||0)+vs};
@@ -286,7 +312,7 @@ const trM=()=>{const v=S.settings.trCm;return(v==null?5:+v)/100};
 function hEffT(r,t){const H=r.h||0;if(r.rvT==='Forro de gesso'&&r.fEsp>0)return Math.max(0,Math.min(H,H-r.fEsp+t));return H}
 function hEff(r){return hEffT(r,trM())}
 const isSub=l=>/^(gesso|reboco|forro de gesso)$/i.test(String(l).trim());
-const isCer=k=>/cer[aâ]mic/i.test(k||'');
+const isCer=k=>/cer[aâ]mic|porcelan/i.test(k||'');
 const ovl=(a,b,c,d)=>Math.max(0,Math.min(b,d)-Math.max(a,c));
 function revAreas0(r){const g=geom(r),H=r.h||0,min=+S.settings.minOpen||0,rows=[],tot={},totS={},warn=[];if(!(H>0))return{rows,tot,totS,warn:g.ws.length?['Sem pé-direito: revestimento não calculado.']:[]};
   const addT=(k,v,vs)=>{if(v>1e-9||vs>1e-9){tot[k]=(tot[k]||0)+Math.max(0,v);totS[k]=(totS[k]||0)+Math.max(0,vs)}},push=(o,v,vs)=>{o.area=Math.max(0,v);o.areaS=Math.max(0,vs);rows.push(o);addT(o.rv,o.area,o.areaS)};
@@ -366,10 +392,14 @@ function calc(r){const g=geom(r),H=r.h||0,min=+S.settings.minOpen||0;
   let nd=0;for(const o of r.openings){const a=(o.w||0)*(o.h||0),q=o.q||1;openA+=a*q;if(a>min)ded+=a*q;if(o.t!=='janela')passW+=(o.w||0)*q;if(a>0&&(a<=min||o.wall==null||!g.ws[o.wall]||WK(g.ws[o.wall])!=='p'))nd+=a*q}const rqA=rqTot(r).A;
   const He=hEff(r),gross=perim*He;let objA=0,objV=0;for(const o of r.objects){objA+=(o.a||0)*(o.b||0);objV+=(o.a||0)*(o.b||0)*(o.c||0)}
   const n=g.ws.length,cut=g.ws.map(()=>0);let shA=0,shL=0;
-  let shNR=0;for(const sh of r.shafts||[]){if(sh.corner==null||sh.corner>=n)continue;const a=sh.a||0,b=sh.b||0;cut[sh.corner]+=a;cut[(sh.corner+1)%n]+=b;shA+=a*b;shL+=a+b;if(sh.noRod){if(WK(g.ws[sh.corner])==='p')shNR+=a;if(WK(g.ws[(sh.corner+1)%n])==='p')shNR+=b}}
+  let shNR=0;const cutNR=g.ws.map(()=>0);for(const sh of r.shafts||[]){if(sh.corner==null||sh.corner>=n)continue;const a=sh.a||0,b=sh.b||0;cut[sh.corner]+=a;cut[(sh.corner+1)%n]+=b;shA+=a*b;shL+=a+b;if(sh.noRod){if(WK(g.ws[sh.corner])==='p'){shNR+=a;cutNR[sh.corner]+=a}if(WK(g.ws[(sh.corner+1)%n])==='p'){shNR+=b;cutNR[(sh.corner+1)%n]+=b}}}
+  /* rodapé não corre em parede com cerâmica/porcelanato na faixa de baixo */
+  const cerW=[];let cerRod=0;g.ws.forEach((w,i)=>{if(WK(w)!=='p')return;const st=WS(r,i)||{};if(!isCer(st.rv))return;
+    let L=w.len-cutNR[i];for(const o of r.openings){if(o.wall!==i||o.t==='janela')continue;L-=(o.w||0)*(o.q||1)}
+    L=Math.max(0,L);if(L>1e-9){cerRod+=L;cerW.push({i,L})}});
   const area0=r.mode==='rect'?(r.a||0)*(r.b||0):g.area,area=Math.max(0,area0-shA),areaSq=r.mode==='rect'?area:Math.max(0,geomSq(r)-shA),dSq=area-areaSq,errF=r.mode==='poly'&&g.ws.length>=3?g.err:0;
   let scL=0,scF=0,scT=0,scW=0;for(const sc of r.sancas||[]){const q=scGeo(sc,g.ws);if(!q)continue;scL+=q.L;scF+=q.forro;scT+=q.test;const al=Math.min(q.h,H||Infinity);if(WK(g.ws[q.k])==='p')scW+=q.La*al;if(WK(g.ws[q.k2])==='p')scW+=q.Lb*al}
-  const exL=(r.extras||[]).reduce((s,e)=>s+(e.len>0?e.len:0),0);return{g,exL,nd,rqA,areaSq,dSq,errF,teto:Math.max(0,area-scF),pint:Math.max(0,area-scF)+scF+scT,scL,scF,scT,scW,perim,perimAll,vLen,vaoLen,vClose,area,area0,H,gross,openA,ded,net:H>0?Object.values(revAreas0(r).tot).reduce((a,v)=>a+v,0):0,He,rodape:Math.max(0,perim-passW-shNR),vol:area*H,objA,objV,shA,shL,alv:Math.max(0,perim-shL),cut,netW:g.ws.map((w,i)=>Math.max(0,w.len-cut[i]))}}
+  const exL=(r.extras||[]).reduce((s,e)=>s+(e.len>0?e.len:0),0);return{g,exL,nd,rqA,areaSq,dSq,errF,teto:Math.max(0,area-scF),pint:Math.max(0,area-scF)+scF+scT,scL,scF,scT,scW,perim,perimAll,vLen,vaoLen,vClose,area,area0,H,gross,openA,ded,net:H>0?Object.values(revAreas0(r).tot).reduce((a,v)=>a+v,0):0,He,cerRod,cerW,rodape:Math.max(0,perim-passW-shNR-cerRod),vol:area*H,objA,objV,shA,shL,alv:Math.max(0,perim-shL),cut,netW:g.ws.map((w,i)=>Math.max(0,w.len-cut[i]))}}
 function outA(c){return c.net-(c.gross-c.openA)-c.rqA-c.nd}
 /* memória de cálculo dos números resumo do cômodo: [item, cálculo, resultado] */
 function memRows(r,c){c=c||calc(r);const g=c.g,L=v=>fl(v),A=v=>nf(v,2),j=(a,op)=>a.length?a.join(op):'0',out=[],u=UN();
@@ -392,7 +422,7 @@ function memRows(r,c){c=c||calc(r);const g=c.g,L=v=>fl(v),A=v=>nf(v,2),j=(a,op)=
     const o=outA(c);
     out.push(['Parede líquida',A(c.gross)+' − '+A(c.openA)+(c.rqA?' + '+A(c.rqA):'')+(c.nd?' + '+A(c.nd):'')+(Math.abs(o)>0.005?(o>0?' + ':' − ')+A(Math.abs(o))+' (sanca/forro/shaft)':''),A(c.net)+' m²'])}
   const pas=r.openings.filter(o=>o.t!=='janela'&&(o.w||0)>0);
-  out.push(['Rodapé',L(c.perim)+(pas.length?' − portas/vãos '+pas.map(o=>L(o.w)+((o.q||1)>1?'×'+o.q:'')).join(' − '):'')+(c.perim-c.rodape-pas.reduce((s,o)=>s+(o.w||0)*(o.q||1),0)>1e-6?' − shaft':''),L(c.rodape)+' '+u]);
+  out.push(['Rodapé',L(c.perim)+(pas.length?' − portas/vãos '+pas.map(o=>L(o.w)+((o.q||1)>1?'×'+o.q:'')).join(' − '):'')+(c.perim-c.rodape-c.cerRod-pas.reduce((s,o)=>s+(o.w||0)*(o.q||1),0)>1e-6?' − shaft':'')+(c.cerRod>1e-9?' − cerâmica '+c.cerW.map(x=>WN(r,x.i)+' '+L(x.L)).join(' − '):''),L(c.rodape)+' '+u]);
   if(c.H>0)out.push(['Volume',A(c.area)+' × '+L(c.H),nf(c.vol,2)+' m³']);
   return out}
 /* comparação medida real (antes do fechamento no esquadro) × esquadro */
@@ -670,7 +700,10 @@ function rowsFor(p){const d=S.settings.dec,R3=n=>n==null?null:+(+n).toFixed(3);
   const fr=[['Data/hora','Descrição','Medida (m)']];S.free.filter(f=>f.pid===p.id).forEach(f=>fr.push([new Date(f.t).toLocaleString('pt-BR'),f.label||'',R3(f.v)]));
   const px=[['Planta','Cota','Categoria','Descrição','Projeto (m)','Real (m)','Δ (cm)','Status','Fotos']];
   for(const pl of p.photos.filter(f=>f.kind==='plan'))pl.dims.forEach((d,i)=>{const dc=deltaCm(pl,d),ok=okD(dc);px.push([pl.name,'C'+(i+1),d.ref?'Escala':CATS[d.cat||'outro'],d.label||'',R3(projOf(pl,d)),R3(d.val),dc==null?null:+dc.toFixed(1),ok==null?'':ok?'OK':'FORA',(d.ph||[]).length])});
-  return{Resumo:res,'Projeto x Real':px,Paredes:wl,Aberturas:op,Shafts:sx,Sancas:scx,Revestimentos:rvx,'Área por serviço':(()=>{const a=[['Cômodo','Serviço','Parede (m²)','Teto/sanca (m²)','Total (m²)']];const ad=(nm,o)=>svcKeys(o).forEach(k=>a.push([nm,k,R3(o[k].p),R3(o[k].t),R3(o[k].p+o[k].t)]));for(const r of p.rooms)ad(r.name,svcTot(revAreas(r)));if(p.rooms.length>1)ad('TOTAL OBRA',svcTot(sumRev(p.rooms.map(revAreas))));return a})(),'Serviços':(()=>{const a=[['Cômodo','Grupo','Material','Área (m²)']];for(const r of p.rooms){const ra=revAreas(r);for(const[g,t,tS]of[['Parede',ra.tot,ra.totS],['Teto',ra.totT,ra.totTS]]){const L=layTot(t,tS);for(const k in L)a.push([r.name,g,k,R3(L[k])])}}return a})(),Requadros:rqx,Objetos:ob,Avulsas:fr,'Real x Esquadro':(()=>{const a=[['Cômodo','Item','Real','Esquadro','Δ (esquadro − real)','Unidade']];for(const r of p.rooms){const q=cmpRows(r);if(!q)continue;q.W.forEach(x=>a.push([r.name,'Parede '+x[0],R3(x[1]),R3(x[2]),R3(x[3]),'m']));q.T.forEach(x=>a.push([r.name,x[0],R3(x[1]),R3(x[2]),R3(x[3]),x[4]==='l'?'m':x[4]==='v'?'m³':'m²']));a.push([r.name,'Erro de fechamento real',R3(q.err),null,null,'m'])}return a})(),'Memória de cálculo':(()=>{const a=[['Cômodo','Item','Cálculo','Resultado']];for(const r of p.rooms)memRows(r).forEach(x=>a.push([r.name,...x]));return a})()}}
+  return{Resumo:res,'Projeto x Real':px,Paredes:wl,Aberturas:op,Shafts:sx,Sancas:scx,Quantitativo:(()=>{const a=[['Material','Parede (m²)','Teto/sanca (m²)','Total (m²)']];
+    quantMat(p.rooms).forEach(x=>a.push([x.k,R3(x.p),R3(x.t),R3(x.p+x.t)]));
+    const T=quantNum(p.rooms);a.push([],['Quantidade','Total','Unidade']);
+    [['Área de piso',T.area,'m²'],['Área de teto',T.teto,'m²'],['Pintura teto + sanca',T.pint,'m²'],['Sanca (linear)',T.scL,'m'],['Parede líquida',T.net,'m²'],['Perímetro de parede',T.perim,'m'],['Parede com cerâmica (sem rodapé)',T.cerRod,'m'],['Rodapé',T.rodape,'m'],['Área ocupada por shafts',T.shA,'m²'],['Volume',T.vol,'m³']].forEach(([n,v,u])=>a.push([n,R3(v),u]));return a})(),Revestimentos:rvx,'Área por serviço':(()=>{const a=[['Cômodo','Serviço','Parede (m²)','Teto/sanca (m²)','Total (m²)']];const ad=(nm,o)=>svcKeys(o).forEach(k=>a.push([nm,k,R3(o[k].p),R3(o[k].t),R3(o[k].p+o[k].t)]));for(const r of p.rooms)ad(r.name,svcTot(revAreas(r)));if(p.rooms.length>1)ad('TOTAL OBRA',svcTot(sumRev(p.rooms.map(revAreas))));return a})(),'Serviços':(()=>{const a=[['Cômodo','Grupo','Material','Área (m²)']];for(const r of p.rooms){const ra=revAreas(r);for(const[g,t,tS]of[['Parede',ra.tot,ra.totS],['Teto',ra.totT,ra.totTS]]){const L=layTot(t,tS);for(const k in L)a.push([r.name,g,k,R3(L[k])])}}return a})(),Requadros:rqx,Objetos:ob,Avulsas:fr,'Real x Esquadro':(()=>{const a=[['Cômodo','Item','Real','Esquadro','Δ (esquadro − real)','Unidade']];for(const r of p.rooms){const q=cmpRows(r);if(!q)continue;q.W.forEach(x=>a.push([r.name,'Parede '+x[0],R3(x[1]),R3(x[2]),R3(x[3]),'m']));q.T.forEach(x=>a.push([r.name,x[0],R3(x[1]),R3(x[2]),R3(x[3]),x[4]==='l'?'m':x[4]==='v'?'m³':'m²']));a.push([r.name,'Erro de fechamento real',R3(q.err),null,null,'m'])}return a})(),'Memória de cálculo':(()=>{const a=[['Cômodo','Item','Cálculo','Resultado']];for(const r of p.rooms)memRows(r).forEach(x=>a.push([r.name,...x]));return a})()}}
 function tomb(id){S.del=S.del||{};S.del[id]=Date.now()}
 /* ===== sincronização Google Drive (pasta oculta do app no SEU Drive) ===== */
 const GSC='https://www.googleapis.com/auth/drive.appdata',GAPI='https://www.googleapis.com/drive/v3/files',GUP='https://www.googleapis.com/upload/drive/v3/files';
@@ -851,7 +884,7 @@ function vSoma(p){const sel=p.sumSel?new Set(p.sumSel):new Set(p.rooms.map(r=>r.
     <dt>Parede bruta</dt><dd>${nf(T.gross,2)} m²</dd><dt>Aberturas (total)</dt><dd>${nf(T.openA,2)} m²</dd><dt>Aberturas descontadas</dt><dd>${nf(T.ded,2)} m²</dd>
     <dt>Parede líquida</dt><dd>${nf(T.net,2)} m²</dd><dt>Rodapé</dt><dd>${flu(T.rodape)}</dd><dt>Volume</dt><dd>${nf(T.vol,2)} m³</dd></dl></div>`;
   h+=`<div class="tbl" style="margin-top:10px"><table><thead><tr><th>Cômodo</th><th>Piso</th><th>Teto</th><th>Pint. teto+sanca</th><th>Parede líq.</th><th>Rodapé</th></tr></thead><tbody>${rs.map(r=>{const c=calc(r);return`<tr><td>${esc(r.name)}</td><td>${nf(c.area,2)}</td><td>${nf(c.teto,2)}</td><td>${nf(c.pint,2)}</td><td>${nf(c.net,2)}</td><td>${fl(c.rodape)}</td></tr>`}).join('')}</tbody><tfoot><tr><td>Total</td><td>${nf(T.area,2)}</td><td>${nf(T.teto,2)}</td><td>${nf(T.pint,2)}</td><td>${nf(T.net,2)}</td><td>${fl(T.rodape)}</td></tr></tfoot></table></div>`;
-  return h+`<h2 style="margin:16px 0 6px">Acabamentos</h2>`+revBlock(sumRev(RA))}
+  return h+quantHTML(rs,'Quantitativo (selecionados)')+`<h2 style="margin:16px 0 6px">Acabamentos</h2>`+revBlock(sumRev(RA))}
 function vProject(p){const tab=V.tab||'rooms',t=totals(p);
   const pt=planTotals(p);let h='';
   if(pt.n)h+=`<div class="stats" style="margin-top:14px">
@@ -1038,6 +1071,7 @@ function vGeral(p){initPos(p);const RW=p.rooms.map(rWorld).filter(Boolean),tot=p
   <div class="tbl" style="margin-top:10px"><table><thead><tr><th>Cômodo</th><th>Piso (m²)</th><th>Teto (m²)</th><th>Parede bruta (m²)</th><th>Vãos/aberturas (m²)</th><th>Parede líquida (m²)</th></tr></thead><tbody>
   ${rows.map(({r,c})=>`<tr><td>${esc(r.name)}</td><td>${nf(c.area,2)}</td><td>${nf(c.teto,2)}</td><td>${r.h>0?nf(c.gross,2):'—'}</td><td>${nf(c.ded,2)}</td><td>${r.h>0?nf(c.net,2):'—'}</td></tr>`).join('')}</tbody>
   <tfoot><tr><td>Total</td><td>${nf(T.area,2)}</td><td>${nf(T.teto,2)}</td><td>${nf(T.gross,2)}</td><td>${nf(T.ded,2)}</td><td>${nf(T.net,2)}</td></tr></tfoot></table></div>
+  ${quantHTML(p.rooms,'Quantitativo da obra')}
   ${revBlock(sumRev(p.rooms.map(revAreas)),'Obra · ')}
   ${(()=>{let L=0,A=0;p.rooms.forEach(r=>{const t=rqTot(r);L+=t.L;A+=t.A});return L?`<div class="stats" style="margin-top:10px"><div class="stat"><small>Requadro (obra)</small><b>${fl(L)}<i>${UN()}</i></b></div><div class="stat"><small>Requadro (área)</small><b>${nf(A,2)}<i>m²</i></b></div></div>`:''})()}
   ${semPD.length?`<p class="warnbox">Sem pé-direito: ${semPD.map(x=>esc(x.r.name)).join(', ')} — área de parede não calculada.</p>`:''}`;
@@ -1236,6 +1270,7 @@ function vReport(p){const t=totals(p),d=new Date();
   <h2>Quadro resumo</h2><div class="tbl"><table class="qr"><thead><tr><th>Cômodo</th><th>PD<br>(m)</th><th>Piso<br>(m²)</th><th>Piso esq.<br>(m²)</th><th>Δ esq.<br>(m²)</th><th>Erro fech.<br>(cm)</th><th>Teto<br>(m²)</th><th>Pint. teto<br>+sanca (m²)</th><th>Perím.<br>(m)</th><th>Par. bruta<br>(m²)</th><th>Abert.<br>(m²)</th><th>Bruta−ab.<br>(m²)</th><th>+ Requadro<br>(m²)</th><th>+ Ab. n/desc.<br>(m²)</th><th>± Outros<br>(m²)</th><th>Par. líq.<br>(m²)</th><th>Rodapé<br>(m)</th><th>Vol.<br>(m³)</th></tr></thead><tbody>`;
   for(const r of p.rooms){const c=calc(r);h+=`<tr><td>${esc(r.name)}</td><td>${fl(r.h)}</td><td>${nf(c.area,2)}</td><td>${nf(c.areaSq,2)}</td><td>${nf(c.dSq,2)}</td><td>${r.mode==='poly'&&c.g.ws.length>=3?nf(c.errF*100,1):'—'}</td><td>${nf(c.teto,2)}</td><td>${nf(c.pint,2)}</td><td>${fl(c.perim)}</td><td>${nf(c.gross,2)}</td><td>${nf(c.openA,2)}</td><td>${nf(c.gross-c.openA,2)}</td><td>${nf(c.rqA,2)}</td><td>${nf(c.nd,2)}</td><td>${nf(outA(c),2)}</td><td>${nf(c.net,2)}</td><td>${fl(c.rodape)}</td><td>${nf(c.vol,2)}</td></tr>`}
   h+=`</tbody><tfoot><tr><td>Total</td><td></td><td>${nf(t.area,2)}</td><td>${nf(t.areaSq,2)}</td><td>${nf(t.dSq,2)}</td><td></td><td>${nf(t.teto,2)}</td><td>${nf(t.pint,2)}</td><td>${fl(t.perim)}</td><td>${nf(t.gross,2)}</td><td>${nf(t.openA,2)}</td><td>${nf(t.gross-t.openA,2)}</td><td>${nf(t.rqA,2)}</td><td>${nf(t.nd,2)}</td><td>${nf(outA(t),2)}</td><td>${nf(t.net,2)}</td><td>${fl(t.rodape)}</td><td>${nf(t.vol,2)}</td></tr></tfoot></table></div>`;
+  h+=quantHTML(p.rooms,'Quantitativo da obra');
   for(const r of p.rooms){const c=calc(r);h+=`<div class="room"><h3>${esc(r.name)}</h3><div class="two"><div class="plan">${planSVG(r,{W:360,H:270,exp:true,detail:true})||'<div class="plan-empty">sem planta</div>'}</div><div>
     <div class="tbl"><table><thead><tr><th>Item</th><th>Real</th><th>Projeto</th><th>Δ</th></tr></thead><tbody>
     ${r.h!=null||r.hPj!=null?`<tr><td>Pé-direito</td><td>${fl(r.h)}</td><td>${fl(r.hPj)}</td><td>${dtxt(dcs(r.h,r.hPj))}</td></tr>`:''}
