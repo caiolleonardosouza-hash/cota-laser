@@ -165,7 +165,7 @@ pre.log{font:11px/1.4 var(--f-num);background:var(--sunk);padding:8px;border-rad
 .rep .crops{display:grid;gap:10px}.rep .crops figure{break-inside:avoid}
 .rep img{width:100%;border-radius:6px;border:1px solid var(--line)}
 @media print{
-  @page{size:A4 landscape;margin:8mm}
+  @page{margin:8mm}
   :root{--bg:#fff;--surface:#fff;--ink:#000;--muted:#444;--line:#999;color-scheme:light}
   header.top,#dock,.noprint,#toast{display:none!important}
   .wrap{padding:0;max-width:none}
@@ -182,6 +182,15 @@ pre.log{font:11px/1.4 var(--f-num);background:var(--sunk);padding:8px;border-rad
   .rep .two .plan svg{max-height:110mm}
   .rep img{max-width:100%;height:auto}
   .rep h2{break-after:avoid;page-break-after:avoid}
+  .rep .stats{grid-template-columns:repeat(6,1fr);gap:5px}
+  .rep .stat{padding:5px 6px;border-radius:6px}
+  .rep .stat small{font-size:6.2pt;letter-spacing:.02em}
+  .rep .stat b{font-size:11pt}.rep .stat b i{font-size:7pt}
+  .rep h1{font-size:17pt}
+  .rep table.qr th:first-child,.rep table.qr td:first-child{width:9.5%}
+  .rep table.qr{font-size:6.4pt}.rep table.qr th{font-size:5.9pt}
+  .rep table.qr td{white-space:nowrap;overflow-wrap:normal;padding:2px}
+  .rep table.qr td:first-child{white-space:normal}
   .rep h1{margin-top:0}
 }
 </style>
@@ -217,7 +226,7 @@ const FMTS={m3:{k:1,d:3,s:'m',n:'Metros · 0,000'},cm1:{k:100,d:1,s:'cm',n:'Cent
 const UF=()=>FMTS[(typeof S!=='undefined'&&S&&S.settings.fmt)||'m3']||FMTS.m3;
 const UN=()=>UF().s,fl=v=>(v==null||!isFinite(v))?'—':nf(v*UF().k,UF().d),flu=v=>fl(v)+' '+UN(),parseL=t=>{const v=pn(t);return v==null?null:v/UF().k};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const APPV='2026.12.06-4';
+const APPV='2026.12.06-5';
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2600)}
 
 /* ===== dados ===== */
@@ -1224,7 +1233,7 @@ function vReport(p){const t=totals(p),d=new Date();
   <div class="rep"><h1>${esc(p.name)}</h1><div class="hint">Relatório de medição · ${d.toLocaleDateString('pt-BR')} · trena laser + TrenOn</div>
   <div class="stats" style="margin-top:12px"><div class="stat"><small>Área de piso</small><b>${nf(t.area,2)}<i>m²</i></b></div><div class="stat"><small>Área de teto</small><b>${nf(t.teto,2)}<i>m²</i></b></div><div class="stat"><small>Pintura teto + sanca</small><b>${nf(t.pint,2)}<i>m²</i></b></div><div class="stat"><small>Parede líquida</small><b>${nf(t.net,2)}<i>m²</i></b></div><div class="stat"><small>Rodapé</small><b>${fl(t.rodape)}<i>${UN()}</i></b></div><div class="stat"><small>Volume</small><b>${nf(t.vol,2)}<i>m³</i></b></div></div>
   ${p.rooms.some(r=>r.pos&&rWorld(r))?`<h2>Planta geral</h2><div class="plan">${(()=>{const RW=p.rooms.map(rWorld).filter(Boolean),b=gBounds(RW),W=980,H=Math.round(W*Math.min(0.72,Math.max(0.3,(b[3]-b[1]+1.8)/(b[2]-b[0]+1.8))));return geralSVG(p,{W,H,exp:true,cotas:true})})()}</div>`:''}
-  <h2>Quadro resumo</h2><div class="tbl"><table><thead><tr><th>Cômodo</th><th>PD (m)</th><th>Piso (m²)</th><th>Piso esquadro (m²)</th><th>Δ esquadro (m²)</th><th>Erro fech. (cm)</th><th>Teto (m²)</th><th>Pint. teto+sanca (m²)</th><th>Perím. (m)</th><th>Parede bruta (m²)</th><th>Aberturas (m²)</th><th>Bruta − abert. (m²)</th><th>+ Requadro (m²)</th><th>+ Abert. não desc. (m²)</th><th>± Outros (m²)</th><th>Parede líq. (m²)</th><th>Rodapé (m)</th><th>Vol. (m³)</th></tr></thead><tbody>`;
+  <h2>Quadro resumo</h2><div class="tbl"><table class="qr"><thead><tr><th>Cômodo</th><th>PD<br>(m)</th><th>Piso<br>(m²)</th><th>Piso esq.<br>(m²)</th><th>Δ esq.<br>(m²)</th><th>Erro fech.<br>(cm)</th><th>Teto<br>(m²)</th><th>Pint. teto<br>+sanca (m²)</th><th>Perím.<br>(m)</th><th>Par. bruta<br>(m²)</th><th>Abert.<br>(m²)</th><th>Bruta−ab.<br>(m²)</th><th>+ Requadro<br>(m²)</th><th>+ Ab. n/desc.<br>(m²)</th><th>± Outros<br>(m²)</th><th>Par. líq.<br>(m²)</th><th>Rodapé<br>(m)</th><th>Vol.<br>(m³)</th></tr></thead><tbody>`;
   for(const r of p.rooms){const c=calc(r);h+=`<tr><td>${esc(r.name)}</td><td>${fl(r.h)}</td><td>${nf(c.area,2)}</td><td>${nf(c.areaSq,2)}</td><td>${nf(c.dSq,2)}</td><td>${r.mode==='poly'&&c.g.ws.length>=3?nf(c.errF*100,1):'—'}</td><td>${nf(c.teto,2)}</td><td>${nf(c.pint,2)}</td><td>${fl(c.perim)}</td><td>${nf(c.gross,2)}</td><td>${nf(c.openA,2)}</td><td>${nf(c.gross-c.openA,2)}</td><td>${nf(c.rqA,2)}</td><td>${nf(c.nd,2)}</td><td>${nf(outA(c),2)}</td><td>${nf(c.net,2)}</td><td>${fl(c.rodape)}</td><td>${nf(c.vol,2)}</td></tr>`}
   h+=`</tbody><tfoot><tr><td>Total</td><td></td><td>${nf(t.area,2)}</td><td>${nf(t.areaSq,2)}</td><td>${nf(t.dSq,2)}</td><td></td><td>${nf(t.teto,2)}</td><td>${nf(t.pint,2)}</td><td>${fl(t.perim)}</td><td>${nf(t.gross,2)}</td><td>${nf(t.openA,2)}</td><td>${nf(t.gross-t.openA,2)}</td><td>${nf(t.rqA,2)}</td><td>${nf(t.nd,2)}</td><td>${nf(outA(t),2)}</td><td>${nf(t.net,2)}</td><td>${fl(t.rodape)}</td><td>${nf(t.vol,2)}</td></tr></tfoot></table></div>`;
   for(const r of p.rooms){const c=calc(r);h+=`<div class="room"><h3>${esc(r.name)}</h3><div class="two"><div class="plan">${planSVG(r,{W:360,H:270,exp:true,detail:true})||'<div class="plan-empty">sem planta</div>'}</div><div>
