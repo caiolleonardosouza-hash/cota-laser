@@ -217,6 +217,7 @@ const FMTS={m3:{k:1,d:3,s:'m',n:'Metros · 0,000'},cm1:{k:100,d:1,s:'cm',n:'Cent
 const UF=()=>FMTS[(typeof S!=='undefined'&&S&&S.settings.fmt)||'m3']||FMTS.m3;
 const UN=()=>UF().s,fl=v=>(v==null||!isFinite(v))?'—':nf(v*UF().k,UF().d),flu=v=>fl(v)+' '+UN(),parseL=t=>{const v=pn(t);return v==null?null:v/UF().k};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const APPV='2026.12.06-4';
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2600)}
 
 /* ===== dados ===== */
@@ -820,7 +821,10 @@ function vCfg(){const st=defStyle();return`<h2>Medidas</h2><div class="card list
    <div class="row"><button class="btn pri" data-act="sync" type="button">☁ Sincronizar agora</button><span class="hint grow" id="syncSt">${syncTxt()}</span></div>
    <p class="hint" style="margin:0">Os dados ficam numa pasta oculta do app no seu Drive. Na mesma obra editada nos dois aparelhos, vale a edição mais recente.</p></div>
   <h2>Dados</h2><div class="card list">
-   <div class="row"><button class="btn" data-act="backup" type="button">Exportar backup</button><button class="btn" data-act="restore" type="button">Importar backup</button></div></div>`}
+   <div class="row"><button class="btn" data-act="backup" type="button">Exportar backup</button><button class="btn" data-act="restore" type="button">Importar backup</button></div></div>
+  <h2>Versão</h2><div class="card list">
+   <div class="row"><span class="grow">TrenOn <b>${APPV}</b></span><button class="btn" data-act="appUpd" type="button">Atualizar app</button></div>
+   <p class="hint" style="margin:0">Use se uma correção não aparecer: limpa o cache do app e recarrega. Suas medições não são apagadas.</p></div>`}
 function freeList(fr){return`<div class="card list">`+fr.map(f=>`<div class="row"><span class="num" style="font-weight:700;min-width:90px">${flu(f.v)}</span><input class="txt grow" data-act="freeLbl" data-id="${f.id}" value="${esc(f.label)}" placeholder="descrição"><button class="btn sm del" data-act="delFree" data-id="${f.id}" type="button">✕</button></div>`).join('')+`</div>`}
 
 function vSoma(p){const sel=p.sumSel?new Set(p.sumSel):new Set(p.rooms.map(r=>r.id));
@@ -1285,6 +1289,9 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-t],[
   const armed=()=>{if(t.classList.contains('confirm'))return true;t.classList.add('confirm');const o=t.textContent;t.textContent='Toque de novo p/ confirmar';setTimeout(()=>{t.classList.remove('confirm');t.textContent=o},3000);return false};
   if(a==='selD'&&e.target.closest('label,input,select,textarea'))return;
   switch(a){
+    case'appUpd':{toast('Buscando versão nova…');try{if('caches'in self){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}
+      if(navigator.serviceWorker){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(x=>x.unregister()))}}catch(err){}
+      return location.replace(location.pathname+'?v='+Date.now())}
     case'revDel':{revX().splice(i,1);save();return render()}
     case'revNew':{const n=revAdd(prompt('Tipo de acabamento (ex.: Grafiato, Papel de parede, Reboco > Grafiato)','')||'');if(n){save();toast(n+' disponível nos seletores')}return render()}
     case'openP':return go({v:'project',pid:t.dataset.id});
