@@ -222,16 +222,31 @@ const P=id=>S.projects.find(p=>p.id===id);
 const R=(p,id)=>p&&p.rooms.find(r=>r.id===id);
 
 /* ===== geometria ===== */
-const REVS=['Textura','Gesso > Pintura c/ massa acrílica','Gesso > Pintura c/ massa PVA','Gesso > Cerâmica ou porcelanato','Reboco > Pintura c/ massa acrílica','Reboco > Pintura c/ massa PVA','Reboco > Textura','Reboco > Cerâmica ou porcelanato','Outro'];
-const REVS2=['Pintura c/ massa acrílica','Pintura c/ massa PVA','Textura','Cerâmica ou porcelanato','Outro'];
+const REVS=['Textura','Gesso > Pintura c/ massa acrílica','Gesso > Pintura c/ massa PVA','Gesso > Cerâmica ou porcelanato','Reboco > Pintura c/ massa acrílica','Reboco > Pintura c/ massa PVA','Reboco > Textura','Reboco > Cerâmica ou porcelanato'];
+const REVS2=['Pintura c/ massa acrílica','Pintura c/ massa PVA','Textura','Cerâmica ou porcelanato'];
 const ND='Não definido';
-const REVT=['Gesso > Pintura','Textura','Forro de gesso','Outro'];
-function revOpts(list,sel,blank){const L=sel&&!list.includes(sel)&&sel!==ND?[sel,...list]:list;return(blank?`<option value="">—</option>`:`<option value=""${!sel||sel===ND?' selected':''}>— não definido</option>`)+L.map(x=>`<option${sel===x?' selected':''}>${esc(x)}</option>`).join('')}
+const REVT=['Gesso > Pintura','Textura','Forro de gesso'];
+const XNEW='__novo__';
+const revX=()=>(S.settings.revX=S.settings.revX||[]);
+function revAdd(n){const s=String(n||'').trim().replace(/\s*>\s*/g,' > ');if(!s||s===ND||s===XNEW)return null;const L=revX(),f=L.find(x=>x.toLowerCase()===s.toLowerCase());if(f)return f;L.push(s);return s}
+function revPick(t){if(t.value!==XNEW)return t.value||null;const n=revAdd(prompt('Tipo de acabamento (ex.: Grafiato, Papel de parede, Reboco > Grafiato)','')||'');if(!n)toast('Acabamento não alterado');return n||undefined}
+function revList(list,sel){const b=list.concat(revX().filter(x=>!list.includes(x)));return sel&&!b.includes(sel)&&sel!==ND?[sel,...b]:b}
+const revNew=`<option value="${XNEW}">+ outro (escrever)…</option>`;
+function revOpts(list,sel,blank){const L=revList(list,sel);return(blank?`<option value="">—</option>`:`<option value=""${!sel||sel===ND?' selected':''}>— não definido</option>`)+L.map(x=>`<option${sel===x?' selected':''}>${esc(x)}</option>`).join('')+revNew}
 function layTot(tot,totS){const o={};for(const[k,v]of Object.entries(tot)){for(const l0 of(k===ND?[ND]:k.split(' > '))){const l=l0.trim(),x=isSub(l)&&totS&&totS[k]!=null?totS[k]:v;o[l]=(o[l]||0)+x}}return o}
 function revTbls(tot,totS,ttl){const ks=Object.keys(tot);if(!ks.length)return'';const L=layTot(tot,totS),lk=Object.keys(L),row=(k,v)=>`<tr><td>${esc(k)}</td><td>${nf(v,2)}</td></tr>`,T=ks.reduce((a,k)=>a+tot[k],0);
   return`<h3 style="margin:12px 0 2px">${ttl} · total ${nf(T,2)} m²</h3><div class="tbl" style="margin-top:4px"><table><thead><tr><th>Área por material</th><th>m²</th></tr></thead><tbody>${lk.map(k=>row(k,L[k])).join('')}</tbody></table></div>`+
    `<div class="tbl" style="margin-top:6px"><table><thead><tr><th>Por sistema (sequência)</th><th>m²</th></tr></thead><tbody>${ks.map(k=>row(k,tot[k])).join('')}</tbody></table></div>`}
-function revBlock(a,pre){return revTbls(a.tot||{},a.totS,(pre||'')+'Parede')+revTbls(a.totT||{},a.totTS,(pre||'')+'Teto')}
+/* grupos de serviço: Pintura, Cerâmica/porcelanato, Outros (tipo escrito), Base (gesso/reboco/forro) */
+function svcGrp(l){const s=String(l||'').trim();if(!s||s===ND)return ND;if(isSub(s))return'Base · '+s;if(isCer(s))return'Cerâmica/porcelanato';if(/pintura/i.test(s))return'Pintura';return'Outros · '+s}
+const svcOrd=k=>k==='Pintura'?0:k==='Cerâmica/porcelanato'?1:k.indexOf('Outros')===0?2:k.indexOf('Base')===0?3:4;
+const svcKeys=o=>Object.keys(o).sort((x,y)=>svcOrd(x)-svcOrd(y)||x.localeCompare(y,'pt-BR'));
+function svcTot(a){const o={},add=(k,s,v)=>{(o[k]=o[k]||{p:0,t:0})[s]+=v};
+  for(const[k,v]of Object.entries(layTot(a.tot||{},a.totS)))add(svcGrp(k),'p',v);
+  for(const[k,v]of Object.entries(layTot(a.totT||{},a.totTS)))add(svcGrp(k),'t',v);return o}
+function svcTbl(a,pre){const o=svcTot(a),ks=svcKeys(o);if(!ks.length)return'';
+  return`<h3 style="margin:12px 0 2px">${pre||''}Área por serviço</h3><div class="tbl" style="margin-top:4px"><table><thead><tr><th>Serviço</th><th>Parede (m²)</th><th>Teto/sanca (m²)</th><th>Total (m²)</th></tr></thead><tbody>${ks.map(k=>`<tr><td>${esc(k)}</td><td>${nf(o[k].p,2)}</td><td>${nf(o[k].t,2)}</td><td><b>${nf(o[k].p+o[k].t,2)}</b></td></tr>`).join('')}</tbody></table></div><p class="hint" style="margin:4px 0 0">Base (gesso/reboco/forro) é a mesma superfície do acabamento por cima — não somar as linhas.</p>`}
+function revBlock(a,pre){return svcTbl(a,pre)+revTbls(a.tot||{},a.totS,(pre||'')+'Parede')+revTbls(a.totT||{},a.totTS,(pre||'')+'Teto')}
 function WS(r,i){if(r.mode==='rect'){r.revR=r.revR||{};return r.revR[i]=r.revR[i]||{}}return r.walls[i]}
 function revAreas(r){const a=revAreas0(r),tt={},ts={},c=calc(r),g=c.g;a.rows.forEach(x=>x.grp='p');a.totT=tt;a.totTS=ts;
   const add=(o,v,vs)=>{o.grp='t';o.area=v;o.areaS=vs;a.rows.push(o);tt[o.rv]=(tt[o.rv]||0)+v;ts[o.rv]=(ts[o.rv]||0)+vs};
@@ -280,7 +295,7 @@ function rqTot(r){const it=[];let L=0,A=0;const g=geom(r);
   if(r.mode==='poly')r.walls.forEach((w,i)=>{if(WK(w)!=='v'||!(w.rq&&w.rq.on))return;const l=rqLin(w.rq);L+=l;A+=l*(w.rq.esp||0);it.push({nome:'Vão '+WN(r,i)+' (trecho)',rq:w.rq,q:1,l,a:l*(w.rq.esp||0),rv:w.rq.rv||ND})});
   g.ws.forEach((w,i)=>{const st=WS(r,i)||{};if(WK(w)!=='p')return;for(const[f,lb]of[['rqI','Início de '],['rqF','Fim de ']]){const q=st[f];if(!(q&&q.on))continue;const l=q.h||0;L+=l;A+=l*(q.esp||0);it.push({nome:lb+WN(r,i),rq:q,q:1,l,a:l*(q.esp||0),end:true,rv:q.rv||st.rv||ND})}});
   return{L,A,it}}
-function rqRvSel(key,q){return`<select class="cs" style="flex:1 1 200px" data-act="rqRv" data-k="${key}" aria-label="Acabamento do requadro"><option value=""${q.rv?'':' selected'}>Acabamento = mesmo da parede</option>${REVS.map(x=>`<option${q.rv===x?' selected':''}>${esc(x)}</option>`).join('')}</select>`}
+function rqRvSel(key,q){return`<select class="cs" style="flex:1 1 200px" data-act="rqRv" data-k="${key}" aria-label="Acabamento do requadro"><option value=""${q.rv?'':' selected'}>Acabamento = mesmo da parede</option>${revList(REVS,q.rv).map(x=>`<option${q.rv===x?' selected':''}>${esc(x)}</option>`).join('')}${revNew}</select>`}
 function rqEndUI(r,i){const st=WS(r,i)||{};let h='';
   for(const[f,p,lb]of[['rqI','i','Requadro no início da parede'],['rqF','f','Requadro no fim da parede']]){const q=st[f]||{},key=p+'-'+i;
     h+=`<div class="drow" style="margin-top:4px;flex-wrap:wrap"><label class="row" style="gap:6px"><input type="checkbox" data-act="rqOn" data-k="${key}"${q.on?' checked':''}> ${lb}</label>`;
@@ -630,7 +645,7 @@ function rowsFor(p){const d=S.settings.dec,R3=n=>n==null?null:+(+n).toFixed(3);
   const fr=[['Data/hora','Descrição','Medida (m)']];S.free.filter(f=>f.pid===p.id).forEach(f=>fr.push([new Date(f.t).toLocaleString('pt-BR'),f.label||'',R3(f.v)]));
   const px=[['Planta','Cota','Categoria','Descrição','Projeto (m)','Real (m)','Δ (cm)','Status','Fotos']];
   for(const pl of p.photos.filter(f=>f.kind==='plan'))pl.dims.forEach((d,i)=>{const dc=deltaCm(pl,d),ok=okD(dc);px.push([pl.name,'C'+(i+1),d.ref?'Escala':CATS[d.cat||'outro'],d.label||'',R3(projOf(pl,d)),R3(d.val),dc==null?null:+dc.toFixed(1),ok==null?'':ok?'OK':'FORA',(d.ph||[]).length])});
-  return{Resumo:res,'Projeto x Real':px,Paredes:wl,Aberturas:op,Shafts:sx,Sancas:scx,Revestimentos:rvx,'Serviços':(()=>{const a=[['Cômodo','Grupo','Material','Área (m²)']];for(const r of p.rooms){const ra=revAreas(r);for(const[g,t,tS]of[['Parede',ra.tot,ra.totS],['Teto',ra.totT,ra.totTS]]){const L=layTot(t,tS);for(const k in L)a.push([r.name,g,k,R3(L[k])])}}return a})(),Requadros:rqx,Objetos:ob,Avulsas:fr,'Real x Esquadro':(()=>{const a=[['Cômodo','Item','Real','Esquadro','Δ (esquadro − real)','Unidade']];for(const r of p.rooms){const q=cmpRows(r);if(!q)continue;q.W.forEach(x=>a.push([r.name,'Parede '+x[0],R3(x[1]),R3(x[2]),R3(x[3]),'m']));q.T.forEach(x=>a.push([r.name,x[0],R3(x[1]),R3(x[2]),R3(x[3]),x[4]==='l'?'m':x[4]==='v'?'m³':'m²']));a.push([r.name,'Erro de fechamento real',R3(q.err),null,null,'m'])}return a})(),'Memória de cálculo':(()=>{const a=[['Cômodo','Item','Cálculo','Resultado']];for(const r of p.rooms)memRows(r).forEach(x=>a.push([r.name,...x]));return a})()}}
+  return{Resumo:res,'Projeto x Real':px,Paredes:wl,Aberturas:op,Shafts:sx,Sancas:scx,Revestimentos:rvx,'Área por serviço':(()=>{const a=[['Cômodo','Serviço','Parede (m²)','Teto/sanca (m²)','Total (m²)']];const ad=(nm,o)=>svcKeys(o).forEach(k=>a.push([nm,k,R3(o[k].p),R3(o[k].t),R3(o[k].p+o[k].t)]));for(const r of p.rooms)ad(r.name,svcTot(revAreas(r)));if(p.rooms.length>1)ad('TOTAL OBRA',svcTot(sumRev(p.rooms.map(revAreas))));return a})(),'Serviços':(()=>{const a=[['Cômodo','Grupo','Material','Área (m²)']];for(const r of p.rooms){const ra=revAreas(r);for(const[g,t,tS]of[['Parede',ra.tot,ra.totS],['Teto',ra.totT,ra.totTS]]){const L=layTot(t,tS);for(const k in L)a.push([r.name,g,k,R3(L[k])])}}return a})(),Requadros:rqx,Objetos:ob,Avulsas:fr,'Real x Esquadro':(()=>{const a=[['Cômodo','Item','Real','Esquadro','Δ (esquadro − real)','Unidade']];for(const r of p.rooms){const q=cmpRows(r);if(!q)continue;q.W.forEach(x=>a.push([r.name,'Parede '+x[0],R3(x[1]),R3(x[2]),R3(x[3]),'m']));q.T.forEach(x=>a.push([r.name,x[0],R3(x[1]),R3(x[2]),R3(x[3]),x[4]==='l'?'m':x[4]==='v'?'m³':'m²']));a.push([r.name,'Erro de fechamento real',R3(q.err),null,null,'m'])}return a})(),'Memória de cálculo':(()=>{const a=[['Cômodo','Item','Cálculo','Resultado']];for(const r of p.rooms)memRows(r).forEach(x=>a.push([r.name,...x]));return a})()}}
 function tomb(id){S.del=S.del||{};S.del[id]=Date.now()}
 /* ===== sincronização Google Drive (pasta oculta do app no SEU Drive) ===== */
 const GSC='https://www.googleapis.com/auth/drive.appdata',GAPI='https://www.googleapis.com/drive/v3/files',GUP='https://www.googleapis.com/upload/drive/v3/files';
@@ -774,6 +789,10 @@ function vCfg(){const st=defStyle();return`<h2>Medidas</h2><div class="card list
    <label class="row"><span class="grow">Acabamento passa para dentro de forro, shaft e sanca (cm)</span><input class="txt num" style="width:90px" id="str" inputmode="decimal" value="${nf(trM()*100,1)}"></label>
    <label class="row"><span class="grow">Descontar da parede só aberturas maiores que (m²)</span><input class="txt num" style="width:90px" id="smin" inputmode="decimal" value="${nf(+S.settings.minOpen,2)}"></label>
    <p class="hint" style="margin:0">Excel e CSV saem sempre em metros.</p></div>
+  <h2>Acabamentos escritos</h2><div class="card list">
+   ${revX().length?revX().map((x,k)=>`<div class="row"><span class="grow">${esc(x)}</span><button class="btn sm" data-act="revDel" data-i="${k}" type="button">×</button></div>`).join(''):`<p class="hint" style="margin:0">Nenhum ainda. Escolha "+ outro (escrever)…" em qualquer seletor de acabamento para criar.</p>`}
+   <button class="btn" data-act="revNew" type="button">Escrever novo acabamento</button>
+   <p class="hint" style="margin:0">Ficam disponíveis em todos os cômodos e obras. Remover aqui não apaga de onde já foi usado.</p></div>
   <h2>Trena</h2><div class="card list">
    <label class="row"><input type="checkbox" id="svib"${S.settings.vib?' checked':''}> <span class="grow">Vibrar ao receber leitura</span></label>
    <label class="row"><input type="checkbox" id="swake"${S.settings.wake?' checked':''}> <span class="grow">Manter tela ligada com a trena conectada</span></label>
@@ -1238,6 +1257,8 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-t],[
   const armed=()=>{if(t.classList.contains('confirm'))return true;t.classList.add('confirm');const o=t.textContent;t.textContent='Toque de novo p/ confirmar';setTimeout(()=>{t.classList.remove('confirm');t.textContent=o},3000);return false};
   if(a==='selD'&&e.target.closest('label,input,select,textarea'))return;
   switch(a){
+    case'revDel':{revX().splice(i,1);save();return render()}
+    case'revNew':{const n=revAdd(prompt('Tipo de acabamento (ex.: Grafiato, Papel de parede, Reboco > Grafiato)','')||'');if(n){save();toast(n+' disponível nos seletores')}return render()}
     case'openP':return go({v:'project',pid:t.dataset.id});
     case'planZoom':{if(!r)return;const z=$('#pzoom'),B=$('#pzB');PZ.z=1;const pw=560,ph=Math.round(pw*Math.max(0.7,(innerHeight-70)/innerWidth));B.innerHTML=planSVG(r,{W:pw,H:ph,detail:true})||'';$('#pzT').textContent=r.name;const sv=B.querySelector('svg');if(sv){sv.style.width='100%';sv.style.height='auto';sv.style.display='block'}z.hidden=false;return}
     case'openR':return go({v:'room',pid:p.id,rid:t.dataset.id});
@@ -1353,15 +1374,15 @@ document.addEventListener('change',e=>{const t=e.target,a=t.dataset.act;if(!a&&!
     case'exAt':r.extras[i].at=+t.value;break;
     case'exDir':r.extras[i].dir=+t.value;break;
     case'scC':r.sancas[i].corner=+t.value;break;
-    case'rv':WS(r,i)[t.dataset.k]=t.value||null;break;
-    case'shRv':{const sh=r.shafts[i];sh[t.dataset.f]=sh[t.dataset.f]||{};sh[t.dataset.f][t.dataset.k]=t.value;break}
+    case'rv':{const v=revPick(t);if(v!==undefined)WS(r,i)[t.dataset.k]=v;break}
+    case'shRv':{const v=revPick(t);if(v===undefined)break;const sh=r.shafts[i];sh[t.dataset.f]=sh[t.dataset.f]||{};sh[t.dataset.f][t.dataset.k]=v;break}
     case'shAr':{const sh=r.shafts[i];sh[t.dataset.f]=sh[t.dataset.f]||{};sh[t.dataset.f].ar=pn(t.value);break}
     case'shRod':r.shafts[i].noRod=!t.checked;break;
-    case'rvT':r.rvT=t.value||null;break;
-    case'scRv':r.sancas[i][t.dataset.k]=t.value;break;
+    case'rvT':{const v=revPick(t);if(v!==undefined)r.rvT=v;break}
+    case'scRv':{const v=revPick(t);if(v!==undefined)r.sancas[i][t.dataset.k]=v;break}
     case'rqOn':{const o=rqHost(t.dataset.k);if(!o)return;const f=rqF(t.dataset.k),q=o[f]=o[f]||{};q.on=t.checked;if(t.checked&&!q.e&&!q.t&&!q.h)target='q:'+t.dataset.k+(f!=='rq'?':h':':e');break}
     case'sumSel':{const all=p.rooms.map(x=>x.id),cur=new Set(p.sumSel||all);if(t.checked)cur.add(t.dataset.id);else cur.delete(t.dataset.id);p.sumSel=all.filter(id=>cur.has(id));break}
-    case'rqRv':{const o=rqHost(t.dataset.k);if(!o)return;const f=rqF(t.dataset.k);o[f]=o[f]||{on:true};o[f].rv=t.value||null;break}
+    case'rqRv':{const o=rqHost(t.dataset.k);if(!o)return;const v=revPick(t);if(v===undefined)break;const f=rqF(t.dataset.k);o[f]=o[f]||{on:true};o[f].rv=v;break}
     case'shC':r.shafts[i].corner=+t.value;break;
     case'pj':setPj(r,t.dataset.k,parseL(t.value));break;
     case'dRef':if(t.checked){if(!(ph.dims[i].proj>0)){t.checked=false;toast('Digite primeiro a medida do projeto desta cota');return}ph.dims.forEach((d,k)=>d.ref=k===i)}else ph.dims[i].ref=false;break;
