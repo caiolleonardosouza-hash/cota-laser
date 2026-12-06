@@ -165,9 +165,19 @@ pre.log{font:11px/1.4 var(--f-num);background:var(--sunk);padding:8px;border-rad
 .rep .crops{display:grid;gap:10px}.rep .crops figure{break-inside:avoid}
 .rep img{width:100%;border-radius:6px;border:1px solid var(--line)}
 @media print{
+  @page{size:A4 landscape;margin:8mm}
   :root{--bg:#fff;--surface:#fff;--ink:#000;--muted:#444;--line:#999;color-scheme:light}
   header.top,#dock,.noprint,#toast{display:none!important}
   .wrap{padding:0;max-width:none}
+  .tbl{overflow:visible!important}
+  table{font-size:7.6pt;table-layout:fixed;width:100%}
+  th,td{padding:2px 3px;white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+  th{font-size:6.8pt;letter-spacing:0}
+  thead{display:table-header-group}tr{break-inside:avoid}
+  .rep .room{break-inside:auto}
+  .rep .two{grid-template-columns:1fr 1fr}
+  .rep .plan svg,.rep img{max-width:100%;height:auto}
+  .rep h1{margin-top:0}
 }
 </style>
 </head>
@@ -965,6 +975,19 @@ function geralSVG(p,{W,H,vx,vy,k,exp=false,sel=null,cotas=true}){const fl=v=>(v=
       o+=kd==='p'?`<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="${C.wall}" stroke-width="${f(wpx)}" stroke-linecap="square"/>`
         :`<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="${C.mut}" stroke-width="1.2" stroke-dasharray="6 4"/>`});
     if(w.closed&&!(w.g.err<0.02)){const a=sp[sp.length-1],b=sp[0];o+=`<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="${C.mut}" stroke-width="1.2" stroke-dasharray="6 4"/>`}}
+  /* shafts */
+  for(const w of RW){const nW=w.g.ws.length;(w.r.shafts||[]).forEach((sh,si)=>{
+    if(sh.corner==null||sh.corner>=nW||!(sh.a>0&&sh.b>0))return;
+    const i=sh.corner,V=w.vAll[i+1],P0=w.vAll[i],V2=i+2<=nW?w.vAll[i+2]:w.vAll[1];if(!V||!P0||!V2)return;
+    const l1=w.g.ws[i].len,l2=w.g.ws[(i+1)%nW].len;if(!(l1>0&&l2>0))return;
+    const u1=[(V[0]-P0[0])/l1,(V[1]-P0[1])/l1],u2=[(V2[0]-V[0])/l2,(V2[1]-V[1])/l2];
+    const q=[V,[V[0]-u1[0]*sh.a,V[1]-u1[1]*sh.a],[V[0]-u1[0]*sh.a+u2[0]*sh.b,V[1]-u1[1]*sh.a+u2[1]*sh.b],[V[0]+u2[0]*sh.b,V[1]+u2[1]*sh.b]].map(S);
+    o+=`<polygon points="${q.map(z=>f(z[0])+','+f(z[1])).join(' ')}" fill="${exp?'#c8ccd2':'color-mix(in srgb,var(--muted) 45%,transparent)'}" stroke="${C.wall}" stroke-width="1.5"/>`;
+    const cx=q.reduce((s,z)=>s+z[0],0)/4,cy=q.reduce((s,z)=>s+z[1],0)/4,mn=Math.min(sh.a,sh.b)*k;
+    if(cotas&&mn>=13){const fs=Math.max(6.5,Math.min(9,mn*0.3));
+      o+=`<text x="${f(cx)}" y="${f(cy+fs*0.35)}" text-anchor="middle" font-size="${fs.toFixed(1)}" font-weight="700" fill="${C.txt}">SH${si+1}</text>`;
+      if(mn>=26)o+=`<text x="${f(cx)}" y="${f(cy+fs*1.5)}" text-anchor="middle" font-size="${(fs*0.85).toFixed(1)}" fill="${C.txt}">${fl(sh.a)}×${fl(sh.b)}</text>`}
+  })}
   for(const w of RW){const sp=w.vAll.map(S),cc=S(polyC(w.v));const byW={};(w.r.openings||[]).forEach(op=>{if(op.wall==null||!(op.w>0))return;(byW[op.wall]=byW[op.wall]||[]).push(op)});
     for(const wi in byW){const i=+wi,wl=w.g.ws[i];if(!wl||!(wl.len>0))continue;const a=sp[i],b=sp[i+1],ex=b[0]-a[0],ey=b[1]-a[1],L=Math.hypot(ex,ey)||1,ux=ex/L,uy=ey/L;
       const ops=byW[wi],free=ops.filter(op=>op.off==null);
