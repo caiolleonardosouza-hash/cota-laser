@@ -164,7 +164,63 @@ pre.log{font:11px/1.4 var(--f-num);background:var(--sunk);padding:8px;border-rad
 @media (max-width:560px){.rep .two{grid-template-columns:1fr}}
 .rep .crops{display:grid;gap:10px}.rep .crops figure{break-inside:avoid}
 .rep img{width:100%;border-radius:6px;border:1px solid var(--line)}
+/* ===== orçamento ===== */
+.orcE{display:grid;gap:8px}
+.orcI{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px;display:grid;gap:6px}
+.orcI .d{display:flex;gap:6px;align-items:center}
+.orcI .d input{flex:1;min-width:0}
+.orcI .g{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.orcI .g label{display:grid;gap:2px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.orcI .g input{width:100%;text-align:right;font-family:var(--f-num)}
+.orcI .tt{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+.orcI .tt b{font-family:var(--f-num);color:var(--ink)}
+.orcG{margin-top:16px}
+.orcG>h3{font:700 17px var(--f-disp);text-transform:uppercase;margin:0 0 6px;display:flex;justify-content:space-between;gap:8px;border-bottom:2px solid var(--ink);padding-bottom:3px}
+.orcA{font:600 14px var(--f-disp);text-transform:uppercase;letter-spacing:.04em;margin:10px 0 4px;color:var(--muted)}
+.orcPr{background:var(--sunk);border:1px solid var(--line);border-radius:8px;padding:8px;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+.orcPr label{display:grid;gap:2px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.orcPr input{width:100%;text-align:right;font-family:var(--f-num)}
+.orc{background:#fff;color:#111;border-radius:12px;padding:18px 16px;margin-top:12px}
+.orc *{color:inherit}
+.orc .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.orc .hd .co{display:flex;gap:10px;align-items:center}
+.orc .hd .co img{width:54px;height:54px;object-fit:contain;border-radius:10px;border:0}
+.orc .hd .co b{font:700 19px var(--f-disp);text-transform:uppercase;letter-spacing:.02em;display:block}
+.orc .hd .co span{font-size:12px;color:#555}
+.orc .hd .rt{text-align:right;font:500 12px var(--f-num);color:#444;line-height:1.5}
+.orc .band{background:#111;color:#fff;border-radius:16px;padding:18px 20px;margin-top:14px}
+.orc .band .t1{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.orc .band .lb{font:600 10px var(--f-disp);letter-spacing:.22em;text-transform:uppercase;color:#cfd3cf}
+.orc .band .ad{font:700 22px/1.1 var(--f-disp);text-transform:uppercase;margin-top:2px;max-width:60%}
+.orc .band .vt{text-align:right;flex:1}
+.orc .band .vt b{font:700 30px var(--f-num);display:block;line-height:1.1}
+.orc .band .t2{display:flex;gap:18px;flex-wrap:wrap;margin-top:16px;font-size:12px;color:#cfd3cf}
+.orc .sig{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.orc .sig div{border:1px solid #d5d9d5;border-radius:10px;padding:10px 12px;min-height:58px}
+.orc .sig .lb{font:600 10px var(--f-disp);letter-spacing:.18em;text-transform:uppercase;color:#777}
+.orc .sig .nm{font-size:13px;margin-top:4px}
+.orc h2{font:700 15px var(--f-disp);text-transform:uppercase;margin:18px 0 8px}
+.orc .gb{display:flex;justify-content:space-between;gap:8px;background:#efeafc;color:#4b2fb5;border-radius:8px;padding:9px 12px;font:700 14px var(--f-disp);text-transform:uppercase;letter-spacing:.04em;margin-top:12px}
+.orc .ab{border:1px solid #dce0dc;border-radius:10px;margin-top:8px;overflow:hidden;break-inside:avoid}
+.orc .ab .ah{background:#faf8fd;padding:8px 10px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:baseline}
+.orc .ab .ah b{font:700 14px var(--f-disp);text-transform:uppercase}
+.orc .ab .ah span{font:500 11px var(--f-num);color:#555}
+.orc table{font-size:12px}
+.orc th,.orc td{border-bottom:1px solid #e3e6e3;padding:6px 10px;color:#111}
+.orc th{font:600 10px var(--f-disp);text-transform:uppercase;letter-spacing:.05em;color:#777}
+.orc td:first-child,.orc th:first-child{text-align:left;white-space:normal}
+.orc td.n{font-family:var(--f-num);white-space:nowrap}
+.orc tfoot td{font-weight:700;border-bottom:0}
+.orc .ft{display:flex;justify-content:space-between;margin-top:16px;font-size:11px;color:#777}
+@media (max-width:620px){.orc{padding:14px 10px}.orc table{font-size:10.5px}.orc th,.orc td{padding:5px 4px}.orc .band .ad{font-size:19px;max-width:100%}.orc .band .vt b{font-size:25px}.orc .sig{grid-template-columns:1fr}}
 @media print{
+  .orc{padding:0;border-radius:0}
+  .orc .band,.orc .gb,.orc .ab .ah{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .orc table{font-size:8.4pt;table-layout:auto}
+  .orc th,.orc td{padding:3px 6px}
+  .orc td:first-child,.orc th:first-child{width:46%}
+  .orc .ab,.orc .band,.orc .sig{break-inside:avoid}
+  .orc .gb{break-after:avoid}
   @page{margin:8mm}
   :root{--bg:#fff;--surface:#fff;--ink:#000;--muted:#444;--line:#999;color-scheme:light}
   header.top,#dock,.noprint,#toast{display:none!important}
@@ -213,6 +269,7 @@ pre.log{font:11px/1.4 var(--f-num);background:var(--sunk);padding:8px;border-rad
 <input type="file" id="fileplan" accept="application/pdf,.pdf,image/*" hidden>
 <canvas id="loupe" class="loupe" hidden></canvas>
 <input type="file" id="filejs" accept="application/json,.json" hidden>
+<input type="file" id="filelogo" accept="image/*" hidden>
 
 <script>
 'use strict';
@@ -226,7 +283,7 @@ const FMTS={m3:{k:1,d:3,s:'m',n:'Metros · 0,000'},cm1:{k:100,d:1,s:'cm',n:'Cent
 const UF=()=>FMTS[(typeof S!=='undefined'&&S&&S.settings.fmt)||'m3']||FMTS.m3;
 const UN=()=>UF().s,fl=v=>(v==null||!isFinite(v))?'—':nf(v*UF().k,UF().d),flu=v=>fl(v)+' '+UN(),parseL=t=>{const v=pn(t);return v==null?null:v/UF().k};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const APPV='2026.12.06-6';
+const APPV='2026.12.08-1';
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2600)}
 
 /* ===== dados ===== */
@@ -814,6 +871,99 @@ const ttlDone=()=>{const i=$('#ttlin');if(i.hidden)return;const o=renameObj(),v=
 $('#ttlin').addEventListener('blur',ttlDone);$('#ttlin').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#ttlin').blur()}if(e.key==='Escape'){$('#ttlin').value='';$('#ttlin').blur()}});$('#gear').onclick=()=>go({v:'cfg'});
 history.replaceState({x:0},'');window.addEventListener('popstate',()=>{if(HIST.length){back();history.pushState({x:1},'')}});history.pushState({x:1},'');
 
+/* ===== orçamento ===== */
+const pm=s=>{if(s==null)return null;s=String(s).replace(/[R$\s]/gi,'');if(!s)return null;
+  if(s.indexOf(',')>=0)s=s.replace(/\./g,'').replace(',','.');else if((s.match(/\./g)||[]).length>1)s=s.replace(/\./g,'');
+  const v=parseFloat(s);return isFinite(v)?v:null};
+const mn=v=>'R$ '+nf(+v||0,2);
+const EMP=()=>(S.settings.emp=S.settings.emp||{nome:'',cnpj:'',fone:'',logo:''});
+const PRC=()=>(S.settings.prc=S.settings.prc||{});
+const prK=(g,u)=>g+'|'+u;
+const itM=it=>(+it.qt||0)*(+it.vm||0),itO=it=>(+it.qt||0)*(+it.vmo||0),itT=it=>itM(it)+itO(it);
+function orcOf(p){const o=p.orc=p.orc||{};o.items=o.items||[];
+  if(o.valid==null)o.valid=15;if(!o.emissao)o.emissao=Date.now();
+  for(const k of['end','contrato','locador','locatario'])o[k]=o[k]||'';return o}
+const orcIt=(p,id)=>orcOf(p).items.find(x=>x.id===id);
+/* gera/atualiza os itens a partir da medição dos cômodos */
+function orcGen(p){const o=orcOf(p),seen=new Set();let add=0,upd=0;
+  const put=(key,amb,grp,desc,un,qt)=>{if(!(qt>0.005))return;seen.add(key);
+    const it=o.items.find(x=>x.key===key);
+    if(it){it.qt=qt;it.amb=amb;upd++;return}
+    const pr=PRC()[prK(grp,un)]||{};
+    o.items.push({id:uid(),key,amb,grp,desc,un,qt,vm:+pr.m||0,vmo:+pr.mo||0,auto:1});add++};
+  for(const r of p.rooms){const a=revAreas(r),g=svcTot(a),c=calc(r);
+    for(const k of svcKeys(g)){const gn=k===ND?'A definir':k;
+      put(r.id+'|'+k+'|p',r.name,gn,'Paredes','m²',+g[k].p.toFixed(2));
+      put(r.id+'|'+k+'|t',r.name,gn,'Teto e sanca','m²',+g[k].t.toFixed(2))}
+    put(r.id+'|rod',r.name,'Rodapé','Rodapé','m',+(c.rodape||0).toFixed(2))}
+  const rm=o.items.filter(x=>x.auto&&!seen.has(x.key)).length;
+  if(rm)o.items=o.items.filter(x=>!x.auto||seen.has(x.key));
+  return{add,upd,rm}}
+/* agrupa: tipo de serviço > ambiente */
+function orcTree(p){const o=orcOf(p),G={};
+  for(const it of o.items){const g=G[it.grp]=G[it.grp]||{m:0,mo:0,amb:{}},A=g.amb[it.amb||'—']=g.amb[it.amb||'—']||{m:0,mo:0,its:[]};
+    const m=itM(it),mo=itO(it);A.its.push(it);A.m+=m;A.mo+=mo;g.m+=m;g.mo+=mo}
+  return{G,ks:svcKeys(G)}}
+function orcTot(p){let m=0,mo=0;for(const it of orcOf(p).items){m+=itM(it);mo+=itO(it)}return{m,mo,t:m+mo}}
+function vOrc(p){const o=orcOf(p),T=orcTot(p),tab=V.otab||'edit';
+  let h=`<div class="tabs noprint">${[['edit','Itens'],['prn','Orçamento']].map(([k,n])=>`<button class="tab${tab===k?' on':''}" data-act="otab" data-k="${k}" type="button">${n}</button>`).join('')}</div>
+  <div class="stats noprint" style="margin-top:12px"><div class="stat"><small>Material</small><b>${mn(T.m)}</b></div><div class="stat"><small>Mão de obra</small><b>${mn(T.mo)}</b></div><div class="stat"><small>Total</small><b>${mn(T.t)}</b></div><div class="stat"><small>Itens</small><b>${o.items.length}</b></div></div>`;
+  if(tab==='prn')return h+`<div class="row noprint" style="margin:12px 0"><button class="btn pri" data-act="print" type="button">Imprimir / salvar PDF</button>${EMP().nome?'':`<span class="hint">Sem cabeçalho: preencha em Ajustes ⚙ → Cabeçalho do orçamento.</span>`}</div>`+orcPrint(p);
+  h+=`<div class="card list" style="margin-top:12px">
+   <label class="list" style="gap:4px"><span class="hint">Endereço / unidade</span><input class="txt" data-act="oEnd" value="${esc(o.end)}" placeholder="Ex.: Riserva Natura — Torre 14, ap. C"></label>
+   <div class="row"><label class="list grow" style="gap:4px"><span class="hint">Contrato</span><input class="txt" data-act="oCtr" value="${esc(o.contrato)}"></label>
+   <label class="list" style="gap:4px;width:110px"><span class="hint">Validade (dias)</span><input class="txt num" data-act="oVal" inputmode="numeric" value="${esc(o.valid)}"></label></div>
+   <div class="row"><label class="list grow" style="gap:4px"><span class="hint">Locador(a)</span><input class="txt" data-act="oLdr" value="${esc(o.locador)}"></label>
+   <label class="list grow" style="gap:4px"><span class="hint">Locatário(a)</span><input class="txt" data-act="oLta" value="${esc(o.locatario)}"></label></div></div>
+  <div class="row noprint" style="margin-top:10px"><button class="btn pri" data-act="oGen" type="button">Atualizar da medição</button><button class="btn" data-act="oAdd" type="button">+ Item avulso</button>${o.items.length?`<button class="btn del" data-act="oClr" type="button">Limpar itens</button>`:''}</div>
+  <p class="hint">"Atualizar da medição" recalcula as quantidades dos itens vindos dos cômodos e mantém os preços e os itens avulsos. Quantidades em m² e m.</p>`;
+  if(!o.items.length)return h+`<p class="hint">Sem itens ainda. Toque em <b>Atualizar da medição</b> para puxar as áreas por serviço de cada cômodo.</p>`;
+  const{G,ks}=orcTree(p);
+  for(const k of ks){const g=G[k];
+    h+=`<div class="orcG"><h3><span>${esc(k)} <button class="btn sm noprint" data-act="oGrp" data-g="${esc(k)}" type="button" style="padding:2px 7px">renomear</button></span><span>${mn(g.m+g.mo)}</span></h3>`;
+    const uns=[...new Set(g.amb&&Object.values(g.amb).flatMap(a=>a.its.map(i=>i.un)))];
+    for(const un of uns){const pr=PRC()[prK(k,un)]||{};
+      h+=`<div class="orcPr"><label>R$/${esc(un)} material<input class="txt" data-act="oPrM" data-g="${esc(k)}" data-u="${esc(un)}" inputmode="decimal" value="${pr.m?nf(pr.m,2):''}" placeholder="0,00"></label>
+       <label>R$/${esc(un)} mão de obra<input class="txt" data-act="oPrO" data-g="${esc(k)}" data-u="${esc(un)}" inputmode="decimal" value="${pr.mo?nf(pr.mo,2):''}" placeholder="0,00"></label></div>`}
+    for(const[amb,A]of Object.entries(g.amb)){
+      h+=`<div class="orcA">${esc(amb)} · ${mn(A.m+A.mo)}</div><div class="orcE">`;
+      for(const it of A.its)h+=`<div class="orcI">
+        <div class="d"><input class="txt" data-act="oDsc" data-id="${it.id}" value="${esc(it.desc)}" placeholder="Descrição do serviço"><button class="btn sm del" data-act="oDel" data-id="${it.id}" type="button">✕</button></div>
+        ${it.auto?'':`<div class="d"><input class="txt" data-act="oAmb" data-id="${it.id}" value="${esc(it.amb||'')}" placeholder="Ambiente"><input class="txt" data-act="oUn" data-id="${it.id}" value="${esc(it.un)}" placeholder="un" style="width:70px;text-align:center"></div>`}
+        <div class="g"><label>Qtd (${esc(it.un)})<input class="txt" data-act="oQt" data-id="${it.id}" inputmode="decimal" value="${nf(it.qt,2)}"></label>
+         <label>R$ material<input class="txt" data-act="oVm" data-id="${it.id}" inputmode="decimal" value="${it.vm?nf(it.vm,2):''}" placeholder="0,00"></label>
+         <label>R$ M.O.<input class="txt" data-act="oVo" data-id="${it.id}" inputmode="decimal" value="${it.vmo?nf(it.vmo,2):''}" placeholder="0,00"></label></div>
+        <div class="tt"><span>Material ${mn(itM(it))} · M.O. ${mn(itO(it))}</span><b>${mn(itT(it))}</b></div></div>`;
+      h+=`</div>`}
+    h+=`</div>`}
+  return h}
+function orcPrint(p){const o=orcOf(p),T=orcTot(p),E=EMP(),{G,ks}=orcTree(p);
+  const dt=t=>new Date(t).toLocaleDateString('pt-BR');
+  let h=`<div class="orc"><div class="hd"><div class="co">${E.logo?`<img src="${esc(E.logo)}" alt="">`:''}<div><b>${esc(E.nome||'')}</b><span>${esc(E.sub||'')}</span></div></div>
+   <div class="rt">${esc(E.fone||'')}${E.fone&&E.cnpj?'<br>':''}${E.cnpj?'CNPJ '+esc(E.cnpj):''}</div></div>
+   <div class="band"><div class="t1"><div><div class="lb">Orçamento</div><div class="ad">${esc(o.end||p.name)}</div></div>
+    <div class="vt"><div class="lb">Valor total</div><b>${mn(T.t)}</b></div></div>
+    <div class="t2"><span>Contrato ${esc(o.contrato||'—')}</span><span>Emissão ${dt(o.emissao)}</span><span>Validade ${esc(o.valid)} dias</span></div></div>
+   <div class="sig"><div><div class="lb">Locador(a)</div><div class="nm">${esc(o.locador||'')}</div></div><div><div class="lb">Locatário(a)</div><div class="nm">${esc(o.locatario||'')}</div></div></div>
+   <h2>Serviços por tipo de serviço</h2>`;
+  for(const k of ks){const g=G[k];
+    h+=`<div class="gb"><span>${esc(k)}</span><span>${mn(g.m+g.mo)}</span></div>`;
+    for(const[amb,A]of Object.entries(g.amb)){
+      h+=`<div class="ab"><div class="ah"><b>${esc(amb)}</b><span>Material ${mn(A.m)} · M.O. ${mn(A.mo)} · <b>${mn(A.m+A.mo)}</b></span></div>
+       <div class="tbl"><table><thead><tr><th>Descrição</th><th>Qtd</th><th>Material</th><th>M.O.</th><th>Total</th></tr></thead><tbody>`;
+      for(const it of A.its)h+=`<tr><td>${esc(it.desc)}</td><td class="n">${nf(it.qt,2)} ${esc(it.un)}</td><td class="n">${mn(itM(it))}</td><td class="n">${mn(itO(it))}</td><td class="n"><b>${mn(itT(it))}</b></td></tr>`;
+      h+=`</tbody></table></div></div>`}}
+  h+=`<div class="tbl" style="margin-top:14px"><table><tfoot><tr><td>Total material</td><td class="n">${mn(T.m)}</td></tr><tr><td>Total mão de obra</td><td class="n">${mn(T.mo)}</td></tr><tr><td>Total geral</td><td class="n">${mn(T.t)}</td></tr></tfoot></table></div>
+   <div class="ft"><span>gerado no TrenOn</span><span>${dt(Date.now())}</span></div></div>`;
+  return h}
+
+async function setLogo(file){try{const u=await readAsDataURL(file),im=new Image();im.src=u;
+  await (im.decode?im.decode():new Promise(r=>{im.onload=r;im.onerror=r}));
+  const w=im.naturalWidth||160,hh=im.naturalHeight||160,k=Math.min(1,180/Math.max(w,hh)),c=document.createElement('canvas');
+  c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(hh*k));
+  c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  EMP().logo=c.toDataURL('image/png');save();render();toast('Logo salva')}catch(e){toast('Não consegui ler a imagem')}}
+
 /* ===== telas ===== */
 function render(){REG=new Map();ORDER=[];const app=$('#app');let h='';
   const p=P(V.pid),r=R(p,V.rid);
@@ -826,6 +976,7 @@ function render(){REG=new Map();ORDER=[];const app=$('#app');let h='';
   else if(V.v==='room'&&r){$('#ttl').textContent=r.name;h=vRoom(p,r)}
   else if(V.v==='photo'){const ph=p.photos.find(x=>x.id===V.phid);$('#ttl').textContent=ph?ph.name:'Foto';h=ph?vPhoto(p,ph):''}
   else if(V.v==='report'){$('#ttl').textContent='Relatório';h=vReport(p)}
+  else if(V.v==='orc'){$('#ttl').textContent='Orçamento';h=vOrc(p)}
   else{V={v:'project',pid:p.id};return render()}
   app.innerHTML=h;if(target&&!REG.has(target))target=null;updateDock();after()}
 function after(){RT=null;GR=null;hideLoupe();if(V.v==='project'&&V.tab==='geral')setupGeral();if(V.v==='photo')setupEditor();if(V.v==='report')fillReportPhotos()}
@@ -862,6 +1013,15 @@ function vCfg(){const st=defStyle();return`<h2>Medidas</h2><div class="card list
    <label class="list" style="gap:4px"><span class="hint">Client ID do Google (o mesmo no celular e no PC)</span><input class="txt" id="sgcid" value="${esc(S.settings.gcid||'')}" placeholder="xxxx.apps.googleusercontent.com" autocomplete="off"></label>
    <div class="row"><button class="btn pri" data-act="sync" type="button">☁ Sincronizar agora</button><span class="hint grow" id="syncSt">${syncTxt()}</span></div>
    <p class="hint" style="margin:0">Os dados ficam numa pasta oculta do app no seu Drive. Na mesma obra editada nos dois aparelhos, vale a edição mais recente.</p></div>
+  <h2>Cabeçalho do orçamento</h2><div class="card list">
+   <label class="list" style="gap:4px"><span class="hint">Nome / empresa</span><input class="txt" data-act="empN" value="${esc(EMP().nome||'')}" placeholder="Ex.: Caio Leonardo — Engenharia"></label>
+   <label class="list" style="gap:4px"><span class="hint">Linha abaixo do nome (opcional)</span><input class="txt" data-act="empS" value="${esc(EMP().sub||'')}" placeholder="Ex.: Reformas e acabamento"></label>
+   <div class="row"><label class="list grow" style="gap:4px"><span class="hint">Telefone</span><input class="txt" data-act="empF" value="${esc(EMP().fone||'')}" placeholder="(15) 9....."></label>
+   <label class="list grow" style="gap:4px"><span class="hint">CNPJ / CPF</span><input class="txt" data-act="empC" value="${esc(EMP().cnpj||'')}"></label></div>
+   <div class="row">${EMP().logo?`<img src="${esc(EMP().logo)}" alt="" style="width:46px;height:46px;object-fit:contain;border:1px solid var(--line);border-radius:8px">`:''}<button class="btn" data-act="logoSet" type="button">${EMP().logo?'Trocar logo':'Escolher logo'}</button>${EMP().logo?`<button class="btn sm del" data-act="logoDel" type="button">Remover</button>`:''}</div>
+   <p class="hint" style="margin:0">Aparece no topo do orçamento impresso. A logo fica salva no aparelho.</p></div>
+  <h2>Preços unitários</h2><div class="card list">
+   ${Object.keys(PRC()).length?Object.entries(PRC()).map(([k,v])=>`<div class="row"><span class="grow">${esc(k.split('|')[0])} <span class="hint">· R$/${esc(k.split('|')[1])}</span></span><span class="num">mat. ${nf(v.m||0,2)} · m.o. ${nf(v.mo||0,2)}</span><button class="btn sm" data-act="prcDel" data-k="${esc(k)}" type="button">×</button></div>`).join(''):`<p class="hint" style="margin:0">Nenhum ainda. Os preços digitados no orçamento ficam guardados aqui e já vêm preenchidos na próxima obra.</p>`}</div>
   <h2>Dados</h2><div class="card list">
    <div class="row"><button class="btn" data-act="backup" type="button">Exportar backup</button><button class="btn" data-act="restore" type="button">Importar backup</button></div></div>
   <h2>Versão</h2><div class="card list">
@@ -902,7 +1062,7 @@ function vProject(p){const tab=V.tab||'rooms',t=totals(p);
   if(tab==='rooms'){h+=`<div class="list" style="margin-top:10px">`;
     for(const r of p.rooms){const c=calc(r);h+=`<button class="item" data-act="openR" data-id="${r.id}"><div class="grow"><b>${esc(r.name)}</b><div class="sub">${r.mode==='rect'?'Retângulo':'Paredes em série'} · PD ${flu(r.h)} · ${r.openings.length} abertura(s)</div></div><div class="num" style="text-align:right">${nf(c.area,2)} m²<div class="sub">${flu(c.perim)}</div></div></button>`}
     h+=`</div><form class="row" data-form="newR" style="margin-top:10px"><input class="txt grow" id="nr" placeholder="Nome do cômodo (ex.: Suíte 1)" required><button class="btn pri">Adicionar</button></form>
-    <div class="row noprint" style="margin-top:16px"><button class="btn pri" data-act="report" type="button">Relatório / PDF</button><button class="btn" data-act="xlsx" type="button">Excel (.xlsx)</button><button class="btn" data-act="csv" type="button">CSV</button></div>`}
+    <div class="row noprint" style="margin-top:16px"><button class="btn pri" data-act="report" type="button">Relatório / PDF</button><button class="btn pri" data-act="orc" type="button">Orçamento</button><button class="btn" data-act="xlsx" type="button">Excel (.xlsx)</button><button class="btn" data-act="csv" type="button">CSV</button></div>`}
   if(tab==='soma')h+=vSoma(p);
   if(tab==='plans'){const pls=p.photos.filter(f=>f.kind==='plan');
     if(PDFP)h+=`<div class="card list"><b>PDF com ${PDFP.doc.numPages} páginas — escolha a página:</b><div class="row">${Array.from({length:PDFP.doc.numPages},(_,k)=>`<button class="btn sm" data-act="pdfPg" data-k="${k+1}" type="button">${k+1}</button>`).join('')}</div></div>`;
@@ -1358,6 +1518,16 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-t],[
       const blob=await svgToPng(geralSVG(p,{W,H,exp:true,cotas:GV.cotas}),1.5);return saveBlob(blob,slug(p.name)+'_planta_geral.png')}
     case'rtab':V.tab=t.dataset.k;target=null;return render();
     case'report':return go({v:'report',pid:p.id});
+    case'orc':return go({v:'orc',pid:p.id});
+    case'otab':V.otab=t.dataset.k;return render();
+    case'oGen':{const n=orcGen(p);save();toast(`${n.add} novo(s) · ${n.upd} atualizado(s)${n.rm?` · ${n.rm} removido(s)`:''}`);return render()}
+    case'oAdd':{const o=orcOf(p),amb=(p.rooms[0]&&p.rooms[0].name)||'Geral';
+      o.items.push({id:uid(),amb,grp:'Outros',desc:'',un:'vb',qt:1,vm:0,vmo:0});save();return render()}
+    case'oGrp':{const g=t.dataset.g,n=(prompt('Nome do tipo de serviço (aparece no orçamento)',g)||'').trim();
+      if(!n||n===g)return;let c=0;for(const it of orcOf(p).items)if(it.grp===g){it.grp=n;c++}
+      save();toast(`${c} item(ns) em ${n}`);return render()}
+    case'oDel':{const o=orcOf(p);o.items=o.items.filter(x=>x.id!==t.dataset.id);save();return render()}
+    case'oClr':{if(!armed())return;orcOf(p).items=[];save();toast('Itens apagados');return render()}
     case'xlsx':return exportXlsx(p);
     case'csv':return exportCsv(p);
     case'print':return window.print();
@@ -1366,6 +1536,9 @@ document.addEventListener('click',async e=>{const t=e.target.closest('[data-t],[
     case'sync':return syncDrive();
     case'btAll':return BT.connect(true);
     case'restore':return $('#filejs').click();
+    case'logoSet':return $('#filelogo').click();
+    case'logoDel':{EMP().logo='';save();return render()}
+    case'prcDel':{delete PRC()[t.dataset.k];save();return render()}
     case'addPh':LINK=null;return $('#fileph').click();
     case'addPlan':return $('#fileplan').click();
     case'pdfPg':return PDFP&&pdfPage(PDFP.doc,+t.dataset.k,PDFP.name,PDFP.bytes);
@@ -1443,6 +1616,25 @@ document.addEventListener('change',e=>{const t=e.target,a=t.dataset.act;if(!a&&!
     case'oQ':r.openings[i].q=Math.max(1,parseInt(t.value)||1);break;
     case'obN':r.objects[i].n=t.value;break;
     case'pname':p.name=t.value.trim()||p.name;break;
+    case'oEnd':orcOf(p).end=t.value.trim();break;
+    case'oCtr':orcOf(p).contrato=t.value.trim();break;
+    case'oVal':orcOf(p).valid=Math.max(0,parseInt(t.value)||0);break;
+    case'oLdr':orcOf(p).locador=t.value.trim();break;
+    case'oLta':orcOf(p).locatario=t.value.trim();break;
+    case'oDsc':{const it=orcIt(p,t.dataset.id);if(it)it.desc=t.value;break}
+    case'oAmb':{const it=orcIt(p,t.dataset.id);if(it)it.amb=t.value.trim()||'Geral';break}
+    case'oUn':{const it=orcIt(p,t.dataset.id);if(it)it.un=t.value.trim()||'vb';break}
+    case'oQt':{const it=orcIt(p,t.dataset.id);if(it)it.qt=Math.max(0,pm(t.value)||0);break}
+    case'oVm':{const it=orcIt(p,t.dataset.id);if(it)it.vm=Math.max(0,pm(t.value)||0);break}
+    case'oVo':{const it=orcIt(p,t.dataset.id);if(it)it.vmo=Math.max(0,pm(t.value)||0);break}
+    case'oPrM':case'oPrO':{const g=t.dataset.g,u=t.dataset.u,v=Math.max(0,pm(t.value)||0),f=a==='oPrM'?'m':'mo',k=a==='oPrM'?'vm':'vmo';
+      const pr=PRC()[prK(g,u)]=PRC()[prK(g,u)]||{};pr[f]=v;
+      let n=0;for(const it of orcOf(p).items)if(it.grp===g&&it.un===u){it[k]=v;n++}
+      save();toast(`R$ ${nf(v,2)}/${u} em ${n} item(ns)`);return render()}
+    case'empN':EMP().nome=t.value.trim();break;
+    case'empC':EMP().cnpj=t.value.trim();break;
+    case'empF':EMP().fone=t.value.trim();break;
+    case'empS':EMP().sub=t.value.trim();break;
     case'freeLbl':{const f=S.free.find(x=>x.id===t.dataset.id);if(f)f.label=t.value;save();return}
     case'phName':ph.name=t.value.trim()||ph.name;break;
     case'phRoom':ph.rid=t.value||null;break;
@@ -1480,6 +1672,7 @@ document.addEventListener('change',e=>{const t=e.target,a=t.dataset.act;if(!a&&!
       if(t.id==='smin'){S.settings.minOpen=Math.max(0,pn(t.value)||0);break}
       if(t.id==='fileph'&&t.files[0]){addPhoto(t.files[0]);t.value='';return}
       if(t.id==='filejs'&&t.files[0]){importBackup(t.files[0]);t.value='';return}
+      if(t.id==='filelogo'&&t.files[0]){setLogo(t.files[0]);t.value='';return}
       return}
   save();render()});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.dataset.form;
